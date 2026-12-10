@@ -1,82 +1,87 @@
-// Complaint Management System JavaScript
 
-// Generate Complaint ID
-function generateComplaintID() {
-    return "CMP" + Math.floor(10000 + Math.random() * 90000);
+// Get saved complaints
+function getComplaints() {
+    return JSON.parse(localStorage.getItem("complaints") || "[]");
 }
 
-// User Registration Validation
-function registerUser() {
-    let name = document.getElementById("name").value;
-    let email = document.getElementById("email").value;
-    let password = document.getElementById("password").value;
+// Complaint Submission
+const complaintForm = document.getElementById("complaintForm");
 
-    if (name === "" || email === "" || password === "") {
-        alert("Please fill all the fields!");
-    } else {
-        alert("Registration Successful!");
-    }
-}
+if (complaintForm) {
 
-// User Login Validation
-function loginUser() {
-    let email = document.getElementById("email").value;
-    let password = document.getElementById("password").value;
+    complaintForm.addEventListener("submit", function(event) {
 
-    if (email === "" || password === "") {
-        alert("Please enter email and password!");
-    } else {
-        alert("Login Successful!");
-    }
-}
+        event.preventDefault();
 
-// Submit Complaint
-function submitComplaint() {
-    let title = document.getElementById("title").value;
-    let description = document.getElementById("description").value;
-    let category = document.getElementById("category").value;
+        let name = document.getElementById("name").value.trim();
+        let email = document.getElementById("email").value.trim();
+        let category = document.getElementById("category").value;
+        let description = document.getElementById("description").value.trim();
 
-    if (title === "" || description === "" || category === "") {
-        alert("Please fill all complaint details!");
-        return;
-    }
+        // Generate Complaint ID
+        let complaintID = "CMP" + Date.now();
 
-    let complaintID = generateComplaintID();
+        // Complaint Object
+        let complaint = {
+            id: complaintID,
+            name: name,
+            email: email,
+            category: category,
+            description: description,
+            status: "Pending",
+            date: new Date().toLocaleDateString()
+        };
 
-    let complaint = {
-        id: complaintID,
-        title: title,
-        description: description,
-        category: category,
-        status: "Pending"
-    };
+        // Save Complaint
+        let complaints = getComplaints();
 
-    localStorage.setItem(complaintID, JSON.stringify(complaint));
+        complaints.push(complaint);
 
-    alert("Complaint Submitted Successfully!\nYour Complaint ID: " + complaintID);
+        localStorage.setItem("complaints", JSON.stringify(complaints));
 
-    document.getElementById("title").value = "";
-    document.getElementById("description").value = "";
-    document.getElementById("category").value = "";
+        // Display Message
+        document.getElementById("message").innerHTML =
+            "Complaint Submitted Successfully!<br>Your Complaint ID: " + complaintID;
+
+        complaintForm.reset();
+
+    });
 }
 
 // Track Complaint Status
-function trackComplaint() {
-    let complaintID = document.getElementById("complaintID").value;
+const trackForm = document.getElementById("trackForm");
 
-    let complaint = localStorage.getItem(complaintID);
+if (trackForm) {
 
-    if (complaint) {
-        let data = JSON.parse(complaint);
+    trackForm.addEventListener("submit", function(event) {
 
-        document.getElementById("result").innerHTML =
-            "<h3>Complaint Details</h3>" +
-            "<p>Complaint ID: " + data.id + "</p>" +
-            "<p>Title: " + data.title + "</p>" +
-            "<p>Category: " + data.category + "</p>" +
-            "<p>Status: " + data.status + "</p>";
-    } else {
-        document.getElementById("result").innerHTML =
-            "<p>Complaint ID not found!</p>";
-    }
+        event.preventDefault();
+
+        let id = document.getElementById("complaintID").value.trim();
+
+        let complaints = getComplaints();
+
+        let complaint = complaints.find(item => item.id === id);
+
+        let result = document.getElementById("result");
+
+        if (complaint) {
+
+            result.innerHTML = `
+                <h3>Complaint Details</h3>
+                <p><b>Complaint ID:</b> ${complaint.id}</p>
+                <p><b>Name:</b> ${complaint.name}</p>
+                <p><b>Category:</b> ${complaint.category}</p>
+                <p><b>Description:</b> ${complaint.description}</p>
+                <p><b>Date:</b> ${complaint.date}</p>
+                <p><b>Status:</b> ${complaint.status}</p>
+            `;
+
+        } else {
+
+            result.textContent = "Complaint ID Not Found!";
+
+        }
+
+    });
 }
